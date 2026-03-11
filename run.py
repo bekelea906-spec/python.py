@@ -115,6 +115,9 @@ from django.urls import path
 from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.db import IntegrityError
+from django.db import models
+from django.utils import timezone
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.admin.views.decorators import staff_member_required
@@ -140,20 +143,29 @@ def register_view(request):
         department = request.POST.get('department')
         year_of_study = request.POST.get('year_of_study')
         
+        # ensure unique university ID and username before attempting to create
         if UniversityUser.objects.filter(university_id=university_id).exists():
             messages.error(request, 'University ID already exists')
             return render(request, 'accounts/register.html')
+        if UniversityUser.objects.filter(username=username).exists():
+            messages.error(request, 'Username already taken')
+            return render(request, 'accounts/register.html')
         
-        user = UniversityUser.objects.create_user(
-            username=username,
-            university_id=university_id,
-            password=password,
-            first_name=first_name,
-            last_name=last_name,
-            email=email,
-            department=department,
-            year_of_study=year_of_study
-        )
+        try:
+            user = UniversityUser.objects.create_user(
+                username=username,
+                university_id=university_id,
+                password=password,
+                first_name=first_name,
+                last_name=last_name,
+                email=email,
+                department=department,
+                year_of_study=year_of_study
+            )
+        except IntegrityError:
+            # fallback catch-all in case of race condition or other unique constraint
+            messages.error(request, 'Could not register user; please choose a different username or ID.')
+            return render(request, 'accounts/register.html')
         
         if 'photo' in request.FILES:
             user.photo = request.FILES['photo']
@@ -549,10 +561,15 @@ def notification_list_view(request):
     ).order_by('-created_at')
     
     if not request.user.is_staff:
-        notifications = notifications.filter(
-            models.Q(is_public=True) | 
-            models.Q(target_departments__contains=request.user.department)
-        )
+        # SQLite's JSONField doesn't support the ``contains`` lookup, so
+        # perform department filtering in Python after fetching the base set.
+        notifications = list(notifications)  # evaluate queryset
+        def visible(n):
+            return n.is_public or request.user.department in (n.target_departments or [])
+        notifications = [n for n in notifications if visible(n)]
+    else:
+        # for staff, keep queryset as-is (they see all)
+        notifications = list(notifications)
     
     read_notifications = NotificationRead.objects.filter(
         user=request.user
@@ -840,7 +857,7 @@ BASE_TEMPLATE = """
 
     <footer class="bg-light text-center text-lg-start mt-5">
         <div class="text-center p-3" style="background-color: rgba(0,0,0,0.05);">
-            © 2024 Mekdela Amba University - Cafeteria Menu and Feedback System
+            &copy; 2024 Mekdela Amba University - Cafeteria Menu and Feedback System
         </div>
     </footer>
 
@@ -2017,7 +2034,8 @@ def write_templates():
     for filepath, content in template_files.items():
         full_path = os.path.join(BASE_DIR, 'templates', filepath)
         os.makedirs(os.path.dirname(full_path), exist_ok=True)
-        with open(full_path, 'w') as f:
+        # ensure we write files using UTF-8 encoding, avoiding default cp1252 on Windows
+        with open(full_path, 'w', encoding='utf-8') as f:
             f.write(content)
         print(f"Created template: {filepath}")
 
