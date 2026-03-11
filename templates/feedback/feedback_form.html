@@ -1,0 +1,78 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-star"></i> Submit Feedback</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="menu" class="form-label">Select Meal (Optional)</label>
+                        <select class="form-control" id="menu" name="menu_id">
+                            <option value="">General Feedback</option>
+                            {% for menu in menus %}
+                                <option value="{{ menu.id }}">{{ menu.get_meal_type_display }} - {{ menu.date }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Rating</label>
+                        <div class="rating">
+                            {% for i in "54321"|make_list %}
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="rating" id="rating{{ i }}" value="{{ i }}" required>
+                                <label class="form-check-label" for="rating{{ i }}">
+                                    {% for star in "12345"|make_list %}
+                                        {% if forloop.counter <= i|add:0 %}
+                                            <i class="fas fa-star text-warning"></i>
+                                        {% else %}
+                                            <i class="far fa-star text-warning"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="comment" class="form-label">Your Feedback</label>
+                        <textarea class="form-control" id="comment" name="comment" rows="5" required placeholder="Share your experience..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="anonymous" name="is_anonymous">
+                        <label class="form-check-label" for="anonymous">Submit anonymously</label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">Submit Feedback</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('input[name="rating"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const rating = this.value;
+        document.querySelectorAll('.rating label').forEach(label => {
+            label.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= rating) {
+                    label.innerHTML += '<i class="fas fa-star text-warning"></i>';
+                } else {
+                    label.innerHTML += '<i class="far fa-star text-warning"></i>';
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

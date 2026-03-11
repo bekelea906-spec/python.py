@@ -1,0 +1,105 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-cog"></i> Manage Menu</h2>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Create/Update Daily Menu</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="date" class="form-label">Date</label>
+                            <input type="date" class="form-control" id="date" name="date" value="{{ today|date:'Y-m-d' }}" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="meal_type" class="form-label">Meal Type</label>
+                            <select class="form-control" id="meal_type" name="meal_type" required>
+                                <option value="breakfast">Breakfast</option>
+                                <option value="lunch">Lunch</option>
+                                <option value="dinner">Dinner</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="normal_meals" class="form-label">Normal Meals</label>
+                        <select class="form-control" id="normal_meals" name="normal_meals" multiple size="5">
+                            {% for item in menu_items %}
+                                <option value="{{ item.id }}">{{ item.name }} ({{ item.category.name }})</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Hold Ctrl to select multiple</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="special_meals" class="form-label">Special Meals</label>
+                        <select class="form-control" id="special_meals" name="special_meals" multiple size="5">
+                            {% for item in menu_items %}
+                                <option value="{{ item.id }}">{{ item.name }} ({{ item.category.name }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="non_special_meals" class="form-label">Non-Special Meals</label>
+                        <select class="form-control" id="non_special_meals" name="non_special_meals" multiple size="5">
+                            {% for item in menu_items %}
+                                <option value="{{ item.id }}">{{ item.name }} ({{ item.category.name }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Save Menu</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'add_menu_item' %}" class="btn btn-success w-100 mb-2">
+                    <i class="fas fa-plus"></i> Add New Menu Item
+                </a>
+                <a href="{% url 'menu_list' %}" class="btn btn-info w-100">
+                    <i class="fas fa-eye"></i> View Today's Menu
+                </a>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0">This Week's Menus</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for menu in week_menus %}
+                        <div class="list-group-item">
+                            <strong>{{ menu.date }}</strong> - {{ menu.get_meal_type_display }}
+                            <br>
+                            <small>Normal: {{ menu.normal_meals.count }} items</small>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">No menus scheduled</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

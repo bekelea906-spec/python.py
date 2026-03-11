@@ -1,0 +1,144 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-book-open"></i> Today's Menu - {{ today|date:"F d, Y" }}</h2>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Breakfast -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0"><i class="fas fa-sun"></i> Breakfast</h5>
+            </div>
+            <div class="card-body">
+                {% if breakfast %}
+                    <h6 class="text-success">Normal Meals:</h6>
+                    <ul class="list-unstyled">
+                        {% for meal in breakfast.normal_meals.all %}
+                            <li><i class="fas fa-check-circle text-success"></i> {{ meal.name }}</li>
+                        {% empty %}
+                            <li class="text-muted">No normal meals</li>
+                        {% endfor %}
+                    </ul>
+                    
+                    <h6 class="text-primary">Special Meals:</h6>
+                    <ul class="list-unstyled">
+                        {% for meal in breakfast.special_meals.all %}
+                            <li><i class="fas fa-star text-warning"></i> {{ meal.name }}</li>
+                        {% empty %}
+                            <li class="text-muted">No special meals</li>
+                        {% endfor %}
+                    </ul>
+                    
+                    <h6 class="text-secondary">Non-Special Meals:</h6>
+                    <ul class="list-unstyled">
+                        {% for meal in breakfast.non_special_meals.all %}
+                            <li><i class="fas fa-utensils"></i> {{ meal.name }}</li>
+                        {% empty %}
+                            <li class="text-muted">No non-special meals</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted text-center">Menu not available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Lunch -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-cloud-sun"></i> Lunch</h5>
+            </div>
+            <div class="card-body">
+                {% if lunch %}
+                    <h6 class="text-success">Normal Meals:</h6>
+                    <ul class="list-unstyled">
+                        {% for meal in lunch.normal_meals.all %}
+                            <li><i class="fas fa-check-circle text-success"></i> {{ meal.name }}</li>
+                        {% empty %}
+                            <li class="text-muted">No normal meals</li>
+                        {% endfor %}
+                    </ul>
+                    
+                    <h6 class="text-primary">Special Meals:</h6>
+                    <ul class="list-unstyled">
+                        {% for meal in lunch.special_meals.all %}
+                            <li><i class="fas fa-star text-warning"></i> {{ meal.name }}</li>
+                        {% empty %}
+                            <li class="text-muted">No special meals</li>
+                        {% endfor %}
+                    </ul>
+                    
+                    <h6 class="text-secondary">Non-Special Meals:</h6>
+                    <ul class="list-unstyled">
+                        {% for meal in lunch.non_special_meals.all %}
+                            <li><i class="fas fa-utensils"></i> {{ meal.name }}</li>
+                        {% empty %}
+                            <li class="text-muted">No non-special meals</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted text-center">Menu not available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Dinner -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-moon"></i> Dinner</h5>
+            </div>
+            <div class="card-body">
+                {% if dinner %}
+                    <h6 class="text-success">Normal Meals:</h6>
+                    <ul class="list-unstyled">
+                        {% for meal in dinner.normal_meals.all %}
+                            <li><i class="fas fa-check-circle text-success"></i> {{ meal.name }}</li>
+                        {% empty %}
+                            <li class="text-muted">No normal meals</li>
+                        {% endfor %}
+                    </ul>
+                    
+                    <h6 class="text-primary">Special Meals:</h6>
+                    <ul class="list-unstyled">
+                        {% for meal in dinner.special_meals.all %}
+                            <li><i class="fas fa-star text-warning"></i> {{ meal.name }}</li>
+                        {% empty %}
+                            <li class="text-muted">No special meals</li>
+                        {% endfor %}
+                    </ul>
+                    
+                    <h6 class="text-secondary">Non-Special Meals:</h6>
+                    <ul class="list-unstyled">
+                        {% for meal in dinner.non_special_meals.all %}
+                            <li><i class="fas fa-utensils"></i> {{ meal.name }}</li>
+                        {% empty %}
+                            <li class="text-muted">No non-special meals</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted text-center">Menu not available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{% url 'submit_feedback' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-star"></i> Rate Today's Meals
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

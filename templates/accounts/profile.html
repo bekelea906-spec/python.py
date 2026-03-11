@@ -1,0 +1,81 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-user"></i> My Profile</h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-4 text-center">
+                        {% if user.photo %}
+                            <img src="{{ user.photo.url }}" class="img-fluid rounded-circle mb-3" style="max-width: 150px;">
+                        {% else %}
+                            <i class="fas fa-user-circle fa-5x text-secondary mb-3"></i>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <h5>{{ user.get_full_name|default:user.username }}</h5>
+                        <p class="text-muted">University ID: {{ user.university_id }}</p>
+                        <p>Department: {{ user.department }}</p>
+                        <p>Year: {{ user.year_of_study }}</p>
+                        <p>Email: {{ user.email }}</p>
+                        <p>Scans Today: {{ user.scan_count_today }}/3</p>
+                        <p>Last Scan: {{ user.last_scan_time|timesince|default:"Never" }} ago</p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <h5 class="mb-3">Update Profile</h5>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="first_name" class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" value="{{ user.first_name }}">
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="last_name" class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" value="{{ user.last_name }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ user.email }}">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="department" class="form-label">Department</label>
+                            <select class="form-control" id="department" name="department">
+                                <option value="CS" {% if user.department == 'CS' %}selected{% endif %}>Computer Science</option>
+                                <option value="IT" {% if user.department == 'IT' %}selected{% endif %}>Information Technology</option>
+                                <option value="SWE" {% if user.department == 'SWE' %}selected{% endif %}>Software Engineering</option>
+                                <option value="Other" {% if user.department == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="year_of_study" class="form-label">Year of Study</label>
+                            <input type="number" class="form-control" id="year_of_study" name="year_of_study" value="{{ user.year_of_study }}" min="1" max="5">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="photo" class="form-label">New Profile Photo</label>
+                        <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

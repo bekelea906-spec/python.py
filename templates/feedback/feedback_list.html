@@ -1,0 +1,123 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="fas fa-comments"></i> Feedback & Reviews</h2>
+    </div>
+</div>
+
+<!-- Stats Overview -->
+{% if stats %}
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h3>{{ stats.average_rating|floatformat:1 }}</h3>
+                <p>Average Rating</p>
+                <div>
+                    {% for i in "12345"|make_list %}
+                        {% if forloop.counter <= stats.average_rating %}
+                            <i class="fas fa-star"></i>
+                        {% else %}
+                            <i class="far fa-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h3>{{ stats.total_feedback }}</h3>
+                <p>Total Feedback Today</p>
+                <i class="fas fa-users fa-2x"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h3>{{ stats.rating_distribution.5|default:0 }}</h3>
+                <p>5-Star Reviews</p>
+                <i class="fas fa-star fa-2x"></i>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Feedback List -->
+<div class="row">
+    <div class="col-12">
+        {% for feedback in feedbacks %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="card-title">
+                            {% if feedback.is_anonymous %}
+                                <i class="fas fa-user-secret"></i> Anonymous Student
+                            {% else %}
+                                <i class="fas fa-user"></i> {{ feedback.user.get_full_name|default:feedback.user.username }}
+                            {% endif %}
+                        </h5>
+                        <div class="mb-2">
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= feedback.rating %}
+                                    <i class="fas fa-star text-warning"></i>
+                                {% else %}
+                                    <i class="far fa-star text-warning"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <p class="card-text">{{ feedback.comment }}</p>
+                        
+                        {% if feedback.menu %}
+                            <small class="text-muted">
+                                <i class="fas fa-utensils"></i> 
+                                {{ feedback.menu.get_meal_type_display }} - {{ feedback.menu.date }}
+                            </small>
+                        {% endif %}
+                    </div>
+                    <small class="text-muted">{{ feedback.created_at|timesince }} ago</small>
+                </div>
+                
+                {% if feedback.admin_response %}
+                <div class="mt-3 p-3 bg-light rounded">
+                    <strong><i class="fas fa-reply"></i> Admin Response:</strong>
+                    <p class="mb-0">{{ feedback.admin_response }}</p>
+                    <small class="text-muted">{{ feedback.response_date|timesince }} ago</small>
+                </div>
+                {% endif %}
+                
+                {% if is_staff and not feedback.is_responded %}
+                <div class="mt-3">
+                    <a href="{% url 'respond_feedback' feedback.id %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-reply"></i> Respond
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="alert alert-info">
+            No feedback yet. Be the first to share your experience!
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% if is_staff %}
+<div class="row mt-4">
+    <div class="col-12">
+        <a href="{% url 'export_feedback' %}" class="btn btn-success">
+            <i class="fas fa-download"></i> Export Feedback
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

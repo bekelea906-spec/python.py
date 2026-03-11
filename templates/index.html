@@ -1,0 +1,177 @@
+
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-12 text-center mb-5">
+        <h1 class="display-4">Welcome to MAU Cafeteria System</h1>
+        <p class="lead">Mekdela Amba University - Digital Cafeteria Management</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-book-open fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Today's Menu</h5>
+                <p class="card-text">View daily cafeteria menus including normal, special, and non-special meals.</p>
+                <a href="{% url 'menu_list' %}" class="btn btn-primary">View Menu</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-star fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Rate & Feedback</h5>
+                <p class="card-text">Share your experience and help us improve our service quality.</p>
+                <a href="{% url 'submit_feedback' %}" class="btn btn-warning">Give Feedback</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-id-card fa-3x text-success mb-3"></i>
+                <h5 class="card-title">ID Scan</h5>
+                <p class="card-text">Quick ID verification with audio confirmation for meal access.</p>
+                {% if user.is_authenticated %}
+                <button class="btn btn-success" onclick="simulateScan()">Scan ID</button>
+                {% else %}
+                <a href="{% url 'login' %}" class="btn btn-success">Login to Scan</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-bell"></i> Latest Notifications</h5>
+            </div>
+            <div class="card-body" id="latest-notifications">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Today's Feedback Stats</h5>
+            </div>
+            <div class="card-body" id="feedback-stats">
+                <div class="text-center">
+                    <div class="spinner-border text-success" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function simulateScan() {
+    const universityId = prompt("Enter your University ID:");
+    if (universityId) {
+        fetch('/accounts/api/scan/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                university_id: universityId,
+                meal_type: 'lunch'
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Scan successful! ' + data.message);
+                if (data.audio_url) {
+                    playAnnouncement(data.audio_url);
+                }
+            } else {
+                alert('Scan failed: ' + data.message);
+            }
+        });
+    }
+}
+
+// Load latest notifications
+fetch('/notifications/api/')
+    .then(response => response.json())
+    .then(data => {
+        const container = document.getElementById('latest-notifications');
+        if (data.length > 0) {
+            let html = '<div class="list-group">';
+            data.slice(0, 3).forEach(notification => {
+                html += `
+                    <div class="list-group-item">
+                        <h6 class="mb-1">${notification.title}</h6>
+                        <p class="mb-1 small">${notification.message.substring(0, 100)}...</p>
+                        <small class="text-muted">${new Date(notification.created_at).toLocaleDateString()}</small>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        } else {
+            container.innerHTML = '<p class="text-center text-muted">No notifications</p>';
+        }
+    });
+
+// Load feedback stats
+fetch('/feedback/api/stats/')
+    .then(response => response.json())
+    .then(data => {
+        const container = document.getElementById('feedback-stats');
+        if (data.length > 0) {
+            const today = data[data.length - 1];
+            let html = `
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h3>${today.average_rating.toFixed(1)}</h3>
+                        <p>Average Rating</p>
+                    </div>
+                    <div class="col-6">
+                        <h3>${today.total_feedback}</h3>
+                        <p>Total Feedback</p>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <h6>Rating Distribution:</h6>
+            `;
+            for (let i = 5; i >= 1; i--) {
+                const count = today.rating_distribution[i.toString()] || 0;
+                const percentage = today.total_feedback > 0 ? (count / today.total_feedback * 100) : 0;
+                html += `
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span>${i} Star</span>
+                            <span>${count}</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-warning" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            html += '</div>';
+            container.innerHTML = html;
+        } else {
+            container.innerHTML = '<p class="text-center text-muted">No feedback data</p>';
+        }
+    });
+</script>
+{% endblock %}
